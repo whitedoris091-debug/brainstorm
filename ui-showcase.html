@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, height=1080">
+  <title>产品设计头脑风暴工具 - UI展示</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Noto Sans SC', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Noto Sans SC', sans-serif;
+      overflow: hidden;
+    }
+
+    /* 玻璃拟态效果 */
+    .glass {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .glass-dark {
+      background: rgba(30, 30, 30, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    /* 节点样式 */
+    .node {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      font-weight: 600;
+      text-align: center;
+      padding: 12px 24px;
+      min-width: 100px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .node:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    /* 连线样式 */
+    .connection-line {
+      stroke: #9ca3af;
+      stroke-width: 2;
+      fill: none;
+      opacity: 0.6;
+    }
+
+    /* 滚动条样式 */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 3px;
+    }
+
+    /* 动画 */
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    .animate-pulse-slow {
+      animation: pulse 3s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-gray-100">
+
+  <!-- 主画布区域 -->
+  <div class="relative w-full h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-white to-slate-100">
+    
+    <!-- 背景装饰 -->
+    <div class="absolute inset-0 opacity-30">
+      <div class="absolute top-20 left-20 w-64 h-64 bg-yellow-200 rounded-full blur-3xl"></div>
+      <div class="absolute bottom-40 right-40 w-80 h-80 bg-purple-200 rounded-full blur-3xl"></div>
+      <div class="absolute top-1/2 left-1/3 w-96 h-96 bg-blue-200 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- 顶部工具栏 -->
+    <div class="fixed top-4 left-4 z-50 flex gap-3">
+      <!-- 模式切换 -->
+      <div class="glass border-2 border-black rounded-xl px-4 py-2 flex items-center gap-2">
+        <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
+        </svg>
+        <span class="text-black font-medium">气泡模式</span>
+        <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+        </svg>
+      </div>
+
+      <!-- 语言切换 -->
+      <div class="glass border-2 border-black rounded-xl px-4 py-2 flex items-center gap-2">
+        <span class="text-black font-medium">双语</span>
+        <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 右侧工具栏 -->
+    <div class="fixed top-4 right-4 z-50 flex flex-col gap-3">
+      <!-- 配色方案 -->
+      <button class="glass border-2 border-black rounded-xl p-3 hover:bg-white/90 transition-all" title="配色方案">
+        <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
+        </svg>
+      </button>
+
+      <!-- 优化布局 -->
+      <button class="glass border-2 border-black rounded-xl p-3 hover:bg-white/90 transition-all" title="优化布局">
+        <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path>
+        </svg>
+      </button>
+
+      <!-- 清空 -->
+      <button class="glass border-2 border-black rounded-xl p-3 hover:bg-white/90 transition-all" title="清空全部">
+        <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+        </svg>
+      </button>
+
+      <!-- 撤销 -->
+      <button class="glass border-2 border-black rounded-xl p-3 hover:bg-white/90 transition-all" title="撤销 (Ctrl+Z)">
+        <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path>
+        </svg>
+      </button>
+
+      <!-- 导出 -->
+      <button class="glass border-2 border-black rounded-xl p-3 hover:bg-white/90 transition-all" title="导出思维导图">
+        <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- 缩放控制 -->
+    <div class="fixed bottom-6 right-6 z-50 flex items-center gap-2">
+      <button class="glass border-2 border-black rounded-lg p-2 hover:bg-white/90 transition-all">
+        <svg class="w-4 h-4 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
+        </svg>
+      </button>
+      <span class="glass border-2 border-black rounded-lg px-3 py-1 text-sm font-medium text-black">100%</span>
+      <button class="glass border-2 border-black rounded-lg p-2 hover:bg-white/90 transition-all">
+        <svg class="w-4 h-4 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
+      </button>
+      <button class="glass border-2 border-black rounded-lg px-3 py-1 text-sm font-medium text-black hover:bg-white/90 transition-all">
+        重置
+      </button>
+    </div>
+
+    <!-- 思维导图内容 -->
+    <svg class="absolute inset-0 w-full h-full pointer-events-none" style="z-index: 1;">
+      <!-- 连线 -->
+      <path class="connection-line" d="M 960 540 Q 800 400 650 350" />
+      <path class="connection-line" d="M 960 540 Q 1100 400 1250 350" />
+      <path class="connection-line" d="M 960 540 Q 960 650 960 750" />
+      <path class="connection-line" d="M 960 540 Q 800 600 650 600" />
+      <path class="connection-line" d="M 960 540 Q 1100 600 1250 600" />
+      <path class="connection-line" d="M 650 350 Q 550 280 450 250" />
+      <path class="connection-line" d="M 650 350 Q 600 420 500 450" />
+      <path class="connection-line" d="M 1250 350 Q 1350 280 1450 250" />
+      <path class="connection-line" d="M 1250 350 Q 1300 420 1400 450" />
+      <path class="connection-line" d="M 960 750 Q 850 820 750 850" />
+      <path class="connection-line" d="M 960 750 Q 1070 820 1170 850" />
+      <path class="connection-line" d="M 650 600 Q 550 650 450 680" />
+      <path class="connection-line" d="M 1250 600 Q 1350 650 1450 680" />
+    </svg>
+
+    <!-- 节点 -->
+    <!-- 根节点 -->
+    <div class="absolute transform -translate-x-1/2 -translate-y-1/2" style="left: 960px; top: 540px; z-index: 10;">
+      <div class="node bg-gradient-to-br from-yellow-400 via-amber-400 to-yellow-500 text-black border-2 border-black/20" style="min-width: 180px; padding: 20px 32px;">
+        <div class="text-lg font-bold">头脑风暴</div>
+        <div class="text-xs opacity-70">Brainstorming</div>
+      </div>
+    </div>
+
+    <!-- 一级节点 - 左 -->
+    <div class="absolute transform -translate-x-1/2 -translate-y-1/2" style="left: 650px; top: 350px; z-index: 10;">
+      <div class="node bg-gradient-to-br from-orange-400 to-orange-500 text-black border-2 border-black/10" style="padding: 16px 28px;">
+        <div class="font-semibold">设计趋势</div>
+        <div class="text-xs opacity-70">Design Trends</div>
+      </div>
+    </div>
+
+    <!-- 一级节点 - 右 -->
+    <div class="absolute transform -translate-x-1/2 -translate-y-1/2" style="left: 1250px; top: 350px; z-index: 10;">
+      <div class="node bg-gradient-to-br from-rose-400 to-pink-500 text-white border-2 border-black/10" style="padding: 16px 28px;">
+        <div class="font-semibold">用户需求</div>
+        <div class="text-xs opacity-80">User Needs</div>
+      </div>
+    </div>
+
+    <!-- 一级节点 - 下 -->
+    <div class="absolute transform -translate-x-1/2 -translate-y-1/2" style="left: 960px; top: 750px; z-index: 10;">
+      <div class="node bg-gradient-to-br from-purple-400 to-purple-600 text-white border-2 border-black/10" style="padding: 16px 28px;">
+        <div class="font-semibold">技术创新</div>
+        <div class="text-xs opacity-80">Tech Innovation</div>
+      </div>
+    </div>
+
+    <!-- 一级节点 - 左下 -->
+    <div class="absolute transform -translate-x-1/2 -translate-y-1/2" style="left: 650px; top: 600px; z-index: 10;">
+      <div class="node bg-gradient-to-br from-teal-400 to-cyan-500 text-black border-2 border-black/10" style="padding: 14px 24px;">
+        <div class="font-medium">竞品分析</div>
+        <div class="text-xs opacity-70">Competitor</div>
+      </div>
+    </div>
+
+    <!-- 一级节点 - 右下 -->
+    <div class="absolute transform -translate-x-1/2 -translate-y-1/2" style="left: 1250px; top: 600px; z-index: 10;">
+      <div class="node bg-gradient-to-br from-indigo-400 to-blue-500 text-white border-2 border-black/10" style="padding: 14px 24px;">
+        <div class="font-medium">商业价值</div>
+        <div class="text-xs opacity-80">Business Value</div>
+      </div>
+    </div>
+
+    <!-- 二级节点 -->
+    <div class="absolute transform -translate-x-1/2 -translate-y-1/2" style="left: 450px; top: 250px; z-index: 10;">
+      <div class="node bg-gradient-to-br from-amber-300 to-yellow-400 text-black border-2 border-black/10" style="padding: 12px 20px;">
+        <div class="text-sm font-medium">极简主义</div>
+      </div>
+    </div>
+
+    <div class="absolute transform -translate-x-1/2 -translate-y-1/2" style="left: 500px; top: 450px; z-index: 10;">
+      <div class="node bg-gradient-to-br from-orange-300 to-amber-400 text-black border-2 border-black/10" style="padding: 12px 20px;">
+        <div class="text-sm font-medium">可持续发展</div>
+      </div>
+    </div>
+
+    <div class="absolute transform -translate-x-1/2 -translate-y-1/2" style="left: 1450px; top: 250px; z-index: 10;">
+      <div class="node bg-gradient-to-br from-pink-300 to-rose-400 text-black border-2 border-black/10" style="padding: 12px 20px;">
+        <div class="text-sm font-medium">便捷操作</div>
+      </div>
+    </div>
+
+    <div class="absolute transform -translate-x-1/2 -translate-y-1/2" style="left: 1400px; top: 450px; z-index: 10;">
+      <div class="node bg-gradient-to-br from-rose-300 to-pink-400 text-black border-2 border-black/10" style="padding: 12px 20px;">
+        <div class="text-sm font-medium">情感化设计</div>
+      </div>
+    </div>
+
+    <div class="absolute transform -translate-x-1/2 -translate-y-1/2" style="left: 750px; top: 850px; z-index: 10;">
+      <div class="node bg-gradient-to-br from-violet-300 to-purple-400 text-black border-2 border-black/10" style="padding: 12px 20px;">
+        <div class="text-sm font-medium">AI 赋能</div>
+      </div>
+    </div>
+
+    <div class="absolute transform -translate-x-1/2 -translate-y-1/2" style="left: 1170px; top: 850px; z-index: 10;">
+      <div class="node bg-gradient-to-br from-purple-300 to-violet-400 text-black border-2 border-black/10" style="padding: 12px 20px;">
+        <div class="text-sm font-medium">绿色环保</div>
+      </div>
+    </div>
+
+    <div class="absolute transform -translate-x-1/2 -translate-y-1/2" style="left: 450px; top: 680px; z-index: 10;">
+      <div class="node bg-gradient-to-br from-teal-300 to-cyan-400 text-black border-2 border-black/10" style="padding: 12px 20px;">
+        <div class="text-sm font-medium">市场份额</div>
+      </div>
+    </div>
+
+    <div class="absolute transform -translate-x-1/2 -translate-y-1/2" style="left: 1450px; top: 680px; z-index: 10;">
+      <div class="node bg-gradient-to-br from-indigo-300 to-blue-400 text-white border-2 border-black/10" style="padding: 12px 20px;">
+        <div class="text-sm font-medium">投资回报</div>
+      </div>
+    </div>
+
+    <!-- 左侧输入框面板 -->
+    <div class="fixed bottom-6 left-6 z-50 glass border-2 border-black rounded-2xl p-4 shadow-xl" style="width: 320px;">
+      <div class="flex gap-2">
+        <input type="text" placeholder="输入关键词，生成关联词..." 
+               class="flex-1 px-4 py-3 bg-white/90 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-yellow-400 text-black placeholder-gray-400">
+        <button class="px-5 py-3 bg-gradient-to-r from-yellow-400 to-amber-400 text-black font-bold rounded-xl hover:from-yellow-500 hover:to-amber-500 transition-all shadow-lg">
+          生成
+        </button>
+      </div>
+      <p class="text-xs text-gray-500 mt-2 text-center">输入关键词后点击生成，AI将为你拓展思维</p>
+    </div>
+
+    <!-- 历史记录面板 -->
+    <div class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 glass border-2 border-black rounded-2xl px-4 py-2 shadow-xl">
+      <div class="flex items-center gap-4">
+        <span class="text-sm text-gray-600 font-medium">最近:</span>
+        <button class="px-3 py-1 bg-white/80 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-white transition-all">设计</button>
+        <button class="px-3 py-1 bg-white/80 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-white transition-all">创新</button>
+        <button class="px-3 py-1 bg-white/80 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-white transition-all">趋势</button>
+        <button class="text-xs text-gray-400 hover:text-gray-600 ml-2">清除</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 配色方案面板（展示用） -->
+  <div class="fixed top-20 right-20 z-[100] glass border-2 border-black rounded-2xl p-5 shadow-2xl animate-pulse-slow" style="width: 280px;">
+    <h3 class="text-lg font-bold text-black mb-4 flex items-center gap-2">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
+      </svg>
+      配色方案
+    </h3>
+    
+    <div class="space-y-2">
+      <!-- 玻璃质感 -->
+      <div class="flex items-center gap-3 p-2 rounded-xl bg-yellow-50 border-2 border-yellow-400">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-yellow-300 to-amber-400 border border-black/20"></div>
+        <span class="text-sm font-medium text-black flex-1">玻璃质感</span>
+        <svg class="w-4 h-4 text-yellow-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+      </div>
+      
+      <!-- 日落暖色 -->
+      <div class="flex items-center gap-3 p-2 rounded-xl hover:bg-orange-50 cursor-pointer transition-all">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-yellow-300 via-orange-400 to-rose-400 border border-black/20"></div>
+        <span class="text-sm font-medium text-gray-700">日落暖色</span>
+      </div>
+      
+      <!-- 科技感 -->
+      <div class="flex items-center gap-3 p-2 rounded-xl hover:bg-cyan-50 cursor-pointer transition-all">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 border border-black/20"></div>
+        <span class="text-sm font-medium text-gray-700">科技感</span>
+      </div>
+      
+      <!-- 商务蓝 -->
+      <div class="flex items-center gap-3 p-2 rounded-xl hover:bg-blue-50 cursor-pointer transition-all">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-300 via-blue-500 to-blue-700 border border-black/20"></div>
+        <span class="text-sm font-medium text-gray-700">商务蓝</span>
+      </div>
+      
+      <!-- 清新绿 -->
+      <div class="flex items-center gap-3 p-2 rounded-xl hover:bg-green-50 cursor-pointer transition-all">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-green-300 via-emerald-400 to-teal-500 border border-black/20"></div>
+        <span class="text-sm font-medium text-gray-700">清新绿</span>
+      </div>
+      
+      <!-- 梦幻紫 -->
+      <div class="flex items-center gap-3 p-2 rounded-xl hover:bg-purple-50 cursor-pointer transition-all">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-300 via-violet-400 to-purple-600 border border-black/20"></div>
+        <span class="text-sm font-medium text-gray-700">梦幻紫</span>
+      </div>
+      
+      <!-- 活力橙 -->
+      <div class="flex items-center gap-3 p-2 rounded-xl hover:bg-orange-50 cursor-pointer transition-all">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-orange-400 via-orange-500 to-red-500 border border-black/20"></div>
+        <span class="text-sm font-medium text-gray-700">活力橙</span>
+      </div>
+      
+      <!-- 简约灰 -->
+      <div class="flex items-center gap-3 p-2 rounded-xl hover:bg-gray-100 cursor-pointer transition-all">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-gray-300 via-gray-500 to-gray-700 border border-black/20"></div>
+        <span class="text-sm font-medium text-gray-700">简约灰</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导出面板（展示用） -->
+  <div class="fixed inset-0 z-[90] flex items-center justify-center bg-black/20 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl w-[480px] overflow-hidden border border-gray-200">
+      <!-- 标题 -->
+      <div class="px-6 py-4 border-b border-gray-100 bg-gray-50 flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-black">导出思维导图</h2>
+          <p class="text-sm text-gray-500 mt-1">选择导出格式，将思维导图保存到本地</p>
+        </div>
+        <button class="text-gray-400 hover:text-gray-600 transition-colors">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 导出选项 -->
+      <div class="p-6 space-y-4">
+        <!-- Markdown -->
+        <button class="w-full p-4 border-2 border-gray-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all group">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center group-hover:bg-blue-200 transition-colors">
+              <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+              </svg>
+            </div>
+            <div class="flex-1 text-left">
+              <h3 class="font-bold text-black">Markdown 格式</h3>
+              <p class="text-sm text-gray-500">导出为 .md 文件，适合技术文档和笔记软件</p>
+            </div>
+            <svg class="w-5 h-5 text-gray-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+            </svg>
+          </div>
+        </button>
+
+        <!-- 图片 -->
+        <button class="w-full p-4 border-2 border-gray-200 rounded-xl hover:border-green-500 hover:bg-green-50 transition-all group">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center group-hover:bg-green-200 transition-colors">
+              <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+            <div class="flex-1 text-left">
+              <h3 class="font-bold text-black">图片格式</h3>
+              <p class="text-sm text-gray-500">导出为 .png 图片，高清无损，适合分享和打印</p>
+            </div>
+            <svg class="w-5 h-5 text-gray-400 group-hover:text-green-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+            </svg>
+          </div>
+        </button>
+
+        <!-- Word -->
+        <button class="w-full p-4 border-2 border-gray-200 rounded-xl hover:border-blue-600 hover:bg-blue-50 transition-all group">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center group-hover:bg-blue-700 transition-colors">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+              </svg>
+            </div>
+            <div class="flex-1 text-left">
+              <h3 class="font-bold text-black">Word 文档</h3>
+              <p class="text-sm text-gray-500">导出为 .docx 文件，适合办公文档和报告</p>
+            </div>
+            <svg class="w-5 h-5 text-gray-400 group-hover:text-blue-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+            </svg>
+          </div>
+        </button>
+
+        <!-- 代码模式 -->
+        <button class="w-full p-4 border-2 border-gray-200 rounded-xl hover:border-purple-500 hover:bg-purple-50 transition-all group">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center group-hover:bg-purple-200 transition-colors">
+              <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+              </svg>
+            </div>
+            <div class="flex-1 text-left">
+              <h3 class="font-bold text-black">代码模式</h3>
+              <p class="text-sm text-gray-500">导出为层级结构文档，适合产品文档和需求分析</p>
+            </div>
+            <svg class="w-5 h-5 text-gray-400 group-hover:text-purple-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+            </svg>
+          </div>
+        </button>
+      </div>
+
+      <!-- 统计信息 -->
+      <div class="px-6 py-3 bg-gray-50 border-t border-gray-100">
+        <p class="text-xs text-gray-500">共 14 个节点，13 条连接</p>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
